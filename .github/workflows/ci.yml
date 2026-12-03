@@ -1,0 +1,105 @@
+name: CI
+
+# Runs both reproductions the way the README describes, on Windows, macOS and Linux.
+# The visit from ChatGPT itself cannot be automated, so these jobs check everything around it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: server.mjs, ${{ matrix.os }}, Node.js ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 22, 24, 26]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Show the Node.js version
+        run: node --version
+      - name: Self-test
+        run: node server.mjs --self-test
+      - name: Start the server, visit it and run the control check
+        run: node .github/scripts/smoke-server.mjs
+
+  shells:
+    name: README commands, ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: bash on Linux, os: ubuntu-latest, shell: bash }
+          - { name: zsh on macOS, os: macos-latest, shell: "zsh -e {0}" }
+          - { name: PowerShell 7 on Windows, os: windows-latest, shell: pwsh }
+          - { name: Windows PowerShell 5.1, os: windows-latest, shell: powershell }
+          - { name: Command Prompt on Windows, os: windows-latest, shell: cmd }
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: node --version
+        run: node --version
+      - name: node server.mjs --self-test
+        run: node server.mjs --self-test
+      - name: node server.mjs --help
+        run: node server.mjs --help
+      - name: Set PORT the way the README shows for macOS and Linux
+        if: runner.os != 'Windows'
+        run: test "$(PORT=9000 node -p process.env.PORT)" = "9000"
+      - name: Set PORT the way the README shows for PowerShell
+        if: matrix.shell == 'pwsh' || matrix.shell == 'powershell'
+        run: |
+          $env:PORT = "9000"; $seen = node -p "process.env.PORT"
+          if ($seen -ne "9000") { Write-Output "PORT arrived as '$seen'"; exit 1 }
+      - name: Set PORT the way the README shows for Command Prompt
+        if: matrix.shell == 'cmd'
+        run: set "PORT=9000" && node -e "process.exit(process.env.PORT === '9000' ? 0 : 1)"
+      # The README's curl command, with node in place of curl, to show what this shell passes on
+      - name: Quote the curl command the way the README shows
+        run: node .github/scripts/expect-curl-arguments.mjs -I -A "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot" http://localhost:3000/
+      - name: In Windows PowerShell 5.1, curl is an alias and curl.exe is the real program
+        if: matrix.shell == 'powershell'
+        run: |
+          if ((Get-Alias curl).Definition -ne 'Invoke-WebRequest') { Write-Output "curl is not an alias here"; exit 1 }
+          curl.exe --version
+
+  nextjs:
+    name: nextjs-vouched-kya, ${{ matrix.os }}, Node.js ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [20, 26]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Show the Node.js version
+        run: node --version
+      - name: npm ci
+        working-directory: nextjs-vouched-kya
+        run: npm ci
+      - name: Start the app and check what it logs
+        run: node .github/scripts/smoke-nextjs.mjs

@@ -1,0 +1,2 @@
+# Keep the same bytes on Windows, macOS and Linux
+* text=auto eol=lf

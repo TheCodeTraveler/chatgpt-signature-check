@@ -1,0 +1,29 @@
+{
+  "name": "nextjs-vouched-kya",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The app from the video: Next.js with Vouched KYA, logging how each request is verified.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@kya-os/checkpoint-nextjs": "1.15.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@kya-os/checkpoint-wasm-runtime": "1.17.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}
