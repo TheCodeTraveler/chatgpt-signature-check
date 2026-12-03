@@ -65,7 +65,8 @@ jobs:
         run: node server.mjs --help
       - name: Set PORT the way the README shows for macOS and Linux
         if: runner.os != 'Windows'
-        run: test "$(PORT=9000 node -p process.env.PORT)" = "9000"
+        run: |
+          test "$(PORT=9000 node -p process.env.PORT)" = "9000"
       - name: Set PORT the way the README shows for PowerShell
         if: matrix.shell == 'pwsh' || matrix.shell == 'powershell'
         run: |
@@ -73,10 +74,12 @@ jobs:
           if ($seen -ne "9000") { Write-Output "PORT arrived as '$seen'"; exit 1 }
       - name: Set PORT the way the README shows for Command Prompt
         if: matrix.shell == 'cmd'
-        run: set "PORT=9000" && node -e "process.exit(process.env.PORT === '9000' ? 0 : 1)"
+        run: |
+          set "PORT=9000" && node -e "process.exit(process.env.PORT === '9000' ? 0 : 1)"
       # The README's curl command, with node in place of curl, to show what this shell passes on
       - name: Quote the curl command the way the README shows
-        run: node .github/scripts/expect-curl-arguments.mjs -I -A "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot" http://localhost:3000/
+        run: |
+          node .github/scripts/expect-curl-arguments.mjs -I -A "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot" http://localhost:3000/
       - name: In Windows PowerShell 5.1, curl is an alias and curl.exe is the real program
         if: matrix.shell == 'powershell'
         run: |
