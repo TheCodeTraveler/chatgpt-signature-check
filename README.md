@@ -23,6 +23,7 @@ These observations come from Brandon Minnick's demo logs.
 - **Same browser both times:** the user agent was `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36`.
 - **Same setup both times:** a ChatGPT Business workspace, ChatGPT Work on the web, and a localhost.run tunnel.
 - **A second check agrees:** on Thu, Dec 3, 2026, Cloudflare's Web Bot Auth test endpoint at https://crawltest.com/cdn-cgi/web-bot-auth answered the same browser with `missing signature / signature-input / signature-agent headers`.
+- **Possibly related:** OpenAI's key directory now lists a second key, `1tA1cac9oc3lm1H53adBipa6pb_TBTOA-mYqqyugYRI`, valid from Mon, Nov 30, 2026 at 3:54 pm Pacific time. Our last signed visit was at 1:49 pm Pacific time that day.
 - **What we do not know:** why it changed. [OpenAI's guide for site owners](https://developers.openai.com/commerce/agent-access) says ChatGPT can sign certain browser requests, and it gives an address to write to for consistent signing (checked Dec 3, 2026).
 
 ## 🧰 What you need
@@ -361,6 +362,8 @@ Every push runs [the CI workflow](.github/workflows/ci.yml) on GitHub's Windows,
 - **Commands from this page:** the self-test, the help text, the three ways to set `PORT` and the quoting of the `curl` command run in bash on Linux, zsh on macOS, and PowerShell 7, Windows PowerShell 5.1 and Command Prompt on Windows.
 - **`nextjs-vouched-kya/`:** `npm ci`, then a start of the app and three requests, with a check of the line it logs for each. This runs on each system with Node.js 20 and 26.
 - **Not automated:** the tunnel and the visit from ChatGPT. Only a person with a ChatGPT plan can run Steps 5 to 8.
+- **Last full run:** Thu, Dec 3, 2026. All 23 jobs passed ([run 47210856454](https://github.com/TheCodeTraveler/chatgpt-signature-check/actions/runs/47210856454)).
+- **Key directory:** in that run, the server fetched OpenAI's key directory on all three systems and listed two keys.
 
 ## 📨 Tell us what you see
 
